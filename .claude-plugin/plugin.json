@@ -1,0 +1,20 @@
+{
+  "name": "connect-ai-adobe",
+  "version": "0.1.0",
+  "description": "Connect AI for Adobe: work inside After Effects, Premiere Pro, Photoshop and Illustrator on this computer, with safe batches, images back, and right-to-left text done right.",
+  "author": {
+    "name": "Ihsan Alapsi",
+    "email": "hello@ihsanalapsi.dev",
+    "url": "https://ihsanalapsi.dev"
+  },
+  "license": "MIT",
+  "keywords": [
+    "adobe",
+    "after-effects",
+    "premiere-pro",
+    "photoshop",
+    "illustrator",
+    "mcp",
+    "arabic"
+  ]
+}

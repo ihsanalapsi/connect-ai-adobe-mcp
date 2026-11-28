@@ -1,0 +1,51 @@
+{
+  "name": "connect-ai-adobe-mcp",
+  "version": "0.1.0",
+  "description": "Connect AI for Adobe: connect Claude or any MCP agent to Adobe apps: a live two-way bridge into After Effects, Premiere Pro, Photoshop and Illustrator, with one-command install and a doctor.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Ihsan Alapsi <hello@ihsanalapsi.dev> (https://ihsanalapsi.dev)",
+  "homepage": "https://github.com/ihsanalapsi/connect-ai-adobe-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ihsanalapsi/connect-ai-adobe-mcp.git"
+  },
+  "bugs": "https://github.com/ihsanalapsi/connect-ai-adobe-mcp/issues",
+  "bin": {
+    "connect-ai-adobe-mcp": "bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "hosts",
+    "panel",
+    "assets",
+    "README.md",
+    "README.ar.md",
+    "SECURITY.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node scripts/check.js",
+    "setup": "node bin/cli.js install",
+    "doctor": "node bin/cli.js doctor",
+    "demo": "node scripts/demo.js",
+    "pack:desktop": "node scripts/pack-mcpb.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "after-effects",
+    "premiere-pro",
+    "photoshop",
+    "illustrator",
+    "adobe",
+    "extendscript",
+    "cep",
+    "claude"
+  ]
+}

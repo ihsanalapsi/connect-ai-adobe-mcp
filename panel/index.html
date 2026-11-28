@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Connect AI</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header>
+    <span id="dot" class="dot off"></span>
+    <div>
+      <div id="state" class="state">Starting…</div>
+      <div id="detail" class="detail"></div>
+    </div>
+  </header>
+  <div class="row">
+    <button id="stop" title="Drop everything waiting and pause the bridge">Stop</button>
+    <button id="resume" hidden>Resume</button>
+    <span id="queue" class="detail"></span>
+  </div>
+  <h2>Recent commands</h2>
+  <ol id="log"></ol>
+  <script src="panel.js"></script>
+</body>
+</html>

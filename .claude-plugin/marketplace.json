@@ -1,0 +1,16 @@
+{
+  "name": "connect-ai-adobe",
+  "description": "Connect AI for Adobe: an MCP bridge into After Effects, Premiere Pro, Photoshop and Illustrator on your own computer.",
+  "owner": {
+    "name": "Ihsan Alapsi",
+    "email": "hello@ihsanalapsi.dev"
+  },
+  "plugins": [
+    {
+      "name": "connect-ai-adobe",
+      "source": "./",
+      "description": "Work inside After Effects, Premiere Pro, Photoshop and Illustrator on this computer.",
+      "version": "0.1.0"
+    }
+  ]
+}

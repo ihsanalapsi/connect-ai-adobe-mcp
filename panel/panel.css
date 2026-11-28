@@ -1,0 +1,29 @@
+:root { color-scheme: dark; }
+body {
+  margin: 0; padding: 10px 12px;
+  background: #232323; color: #d6d6d6;
+  font: 12px/1.45 -apple-system, "Segoe UI", system-ui, sans-serif;
+}
+header { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.dot.off { background: #6b6b6b; }
+.dot.listen { background: #d9a400; }
+.dot.on { background: #2fbf71; }
+.dot.paused { background: #e5484d; }
+.state { font-weight: 600; color: #f0f0f0; }
+.detail { color: #9a9a9a; font-size: 11px; }
+.row { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+button {
+  background: #3a3a3a; color: #f0f0f0; border: 1px solid #4a4a4a;
+  border-radius: 4px; padding: 4px 12px; font: inherit; cursor: pointer;
+}
+button:hover { background: #454545; }
+#stop { border-color: #8a2b2e; }
+h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #8a8a8a; margin: 0 0 6px; font-weight: 600; }
+ol { list-style: none; margin: 0; padding: 0; }
+li { padding: 5px 0; border-bottom: 1px solid #2f2f2f; display: flex; gap: 8px; }
+li .t { color: #7d7d7d; flex: none; font-variant-numeric: tabular-nums; }
+li .ok { color: #2fbf71; }
+li .err { color: #ff6b6f; }
+li .run { color: #d9a400; }
+li .msg { overflow-wrap: anywhere; }
