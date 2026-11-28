@@ -4,6 +4,7 @@
 
 <p dir="rtl"><b>خلّي Claude، أو أي وكيل AI بيحكي MCP، يشتغل جوّا After Effects وPremiere Pro وPhotoshop وIllustrator الحقيقيين على جهازك.</b></p>
 
+[![npm](https://img.shields.io/npm/v/connect-ai-adobe-mcp?style=flat-square&color=E90507)](https://www.npmjs.com/package/connect-ai-adobe-mcp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-E90507?style=flat-square)](LICENSE)
 ![macOS · Windows](https://img.shields.io/badge/macOS%20·%20Windows-555555?style=flat-square)
 ![Adobe 2024+](https://img.shields.io/badge/Adobe-2024%2B-470C17?style=flat-square)
@@ -86,6 +87,18 @@
 
 <div dir="rtl">
 
+### بسطر واحد بالتيرمنال
+
+<div dir="ltr">
+
+```sh
+npx connect-ai-adobe-mcp install
+```
+
+</div>
+
+بيجهّز جهة Adobe، وبيسجّل الجسر عند Claude Code وكل بروفايل بـ Claude Desktop. بدّه Node.js 20 أو أحدث.
+
 <details>
 <summary><b>من نسخة عن الريبو</b> (ماك وويندوز)</summary>
 
@@ -115,12 +128,12 @@ cd connect-ai-adobe-mcp
 <details>
 <summary><b>أي أداة MCP تانية</b></summary>
 
-شغّل الخادم من نسخة عن الريبو:
+شغّل الخادم هيك:
 
 <div dir="ltr">
 
 ```json
-{ "command": "node", "args": ["/path/to/connect-ai-adobe-mcp/bin/cli.js", "serve"] }
+{ "command": "npx", "args": ["-y", "connect-ai-adobe-mcp", "serve"] }
 ```
 
 </div>

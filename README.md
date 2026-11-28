@@ -4,6 +4,7 @@
 
 **Let Claude, or any AI agent that speaks MCP, work inside the real After Effects, Premiere Pro, Photoshop and Illustrator on your computer.**
 
+[![npm](https://img.shields.io/npm/v/connect-ai-adobe-mcp?style=flat-square&color=E90507)](https://www.npmjs.com/package/connect-ai-adobe-mcp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-E90507?style=flat-square)](LICENSE)
 ![macOS · Windows](https://img.shields.io/badge/macOS%20·%20Windows-555555?style=flat-square)
 ![Adobe 2024+](https://img.shields.io/badge/Adobe-2024%2B-470C17?style=flat-square)
@@ -72,6 +73,14 @@ This adds the bridge and a short guide that teaches Claude how to work in the ap
 </tr>
 </table>
 
+### One line in the terminal
+
+```sh
+npx connect-ai-adobe-mcp install
+```
+
+Sets up the Adobe side and registers the bridge with Claude Code and with every Claude Desktop profile. Needs Node.js 20 or newer.
+
 <details>
 <summary><b>From a copy of this repository</b> (macOS and Windows)</summary>
 
@@ -97,10 +106,10 @@ Then restart any Adobe app that was open. The bridge starts with the app.
 <details>
 <summary><b>Any other MCP client</b></summary>
 
-Run the server over stdio from a copy of the repository:
+Run the server over stdio:
 
 ```json
-{ "command": "node", "args": ["/path/to/connect-ai-adobe-mcp/bin/cli.js", "serve"] }
+{ "command": "npx", "args": ["-y", "connect-ai-adobe-mcp", "serve"] }
 ```
 
 </details>
