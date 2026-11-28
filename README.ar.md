@@ -5,9 +5,9 @@
 <p dir="rtl"><b>خلّي Claude، أو أي وكيل AI بيحكي MCP، يشتغل جوّا After Effects وPremiere Pro وPhotoshop وIllustrator الحقيقيين على جهازك.</b></p>
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-E90507?style=flat-square)](LICENSE)
-![macOS · Windows](https://img.shields.io/badge/macOS%20·%20Windows-1B1716?style=flat-square)
+![macOS · Windows](https://img.shields.io/badge/macOS%20·%20Windows-555555?style=flat-square)
 ![Adobe 2024+](https://img.shields.io/badge/Adobe-2024%2B-470C17?style=flat-square)
-![Node 20+](https://img.shields.io/badge/node-20%2B-1B1716?style=flat-square)
+![Node 20+](https://img.shields.io/badge/node-20%2B-555555?style=flat-square)
 ![MCP](https://img.shields.io/badge/MCP-server-E90507?style=flat-square)
 
 <p dir="rtl"><b>العربية</b> · <a href="README.md">English</a></p>
@@ -25,7 +25,14 @@
 </div>
 
 <div align="center">
-<a href="https://github.com/ihsanalapsi/connect-ai-adobe-mcp/releases/latest/download/connect-ai-teaser.mp4"><img src="docs/images/video-thumb-ar.jpg" alt="شغّل الفيديو يلي عمله Claude بـ After Effects وPremiere Pro" width="88%"></a>
+<img src="docs/images/teaser.gif" alt="الفيديو يلي عمله Claude بـ After Effects وPremiere Pro" width="88%">
+<br><sub><a href="https://github.com/ihsanalapsi/connect-ai-adobe-mcp/releases/latest/download/connect-ai-teaser.mp4">بجودة كاملة مع الصوت (mp4)</a></sub>
+</div>
+
+<p dir="rtl">وهيك كان Claude عم يبنيه: كل لقطة بتطلع بالكومبوزيشن جوّا After Effects أول ما توصل دفعتها (مسرّع 7 مرات).</p>
+
+<div align="center">
+<img src="docs/images/claude-builds-in-after-effects.gif" alt="Claude عم يبني الفيديو جوّا After Effects عن طريق الجسر، لقطة لقطة (مسرّع)" width="88%">
 </div>
 
 <div dir="rtl">

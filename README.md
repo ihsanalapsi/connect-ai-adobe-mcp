@@ -5,9 +5,9 @@
 **Let Claude, or any AI agent that speaks MCP, work inside the real After Effects, Premiere Pro, Photoshop and Illustrator on your computer.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-E90507?style=flat-square)](LICENSE)
-![macOS · Windows](https://img.shields.io/badge/macOS%20·%20Windows-1B1716?style=flat-square)
+![macOS · Windows](https://img.shields.io/badge/macOS%20·%20Windows-555555?style=flat-square)
 ![Adobe 2024+](https://img.shields.io/badge/Adobe-2024%2B-470C17?style=flat-square)
-![Node 20+](https://img.shields.io/badge/node-20%2B-1B1716?style=flat-square)
+![Node 20+](https://img.shields.io/badge/node-20%2B-555555?style=flat-square)
 ![MCP](https://img.shields.io/badge/MCP-server-E90507?style=flat-square)
 
 **English** · [العربية](README.ar.md)
@@ -21,7 +21,14 @@
 The 16-second film below was made by Claude through this bridge: every layer, camera, depth-of-field pull and keyframe in After Effects, then the edit in Premiere Pro with the sound design on 14 tracks and the export.
 
 <div align="center">
-<a href="https://github.com/ihsanalapsi/connect-ai-adobe-mcp/releases/latest/download/connect-ai-teaser.mp4"><img src="docs/images/video-thumb-en.jpg" alt="Play the 16-second film Claude built in After Effects and Premiere Pro" width="88%"></a>
+<img src="docs/images/teaser.gif" alt="The 16-second film Claude built in After Effects and Premiere Pro" width="88%">
+<br><sub><a href="https://github.com/ihsanalapsi/connect-ai-adobe-mcp/releases/latest/download/connect-ai-teaser.mp4">Full quality with sound (mp4)</a></sub>
+</div>
+
+And this is Claude building it: every shot appears in the After Effects comp as its batch lands (sped up 7×).
+
+<div align="center">
+<img src="docs/images/claude-builds-in-after-effects.gif" alt="Claude building the film in After Effects through the bridge, shot by shot (sped up)" width="88%">
 </div>
 
 ## Why it is different
