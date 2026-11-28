@@ -188,16 +188,22 @@
   function easeOut(k) {
     return { speed: k.speed, influence: k.influence };
   }
+  // Keys read back in the shape prop.keys takes, so a read can be written again as it is:
+  // "hold" or "linear" on both sides, else "bezier" with each side's ease ("linear" for a linear side).
   function readKeys(p) {
-    var keys = [];
+    var keys = [], T = KeyframeInterpolationType;
     for (var k = 1; k <= p.numKeys; k++) {
       var key = { time: p.keyTime(k), value: readValue(p, p.keyValue(k)) };
       try {
-        // After Effects' own codes: 6612 linear, 6613 bezier, 6614 hold
-        key.interpolation = [String(p.keyInInterpolationType(k)), String(p.keyOutInterpolationType(k))];
-        var ei = p.keyInTemporalEase(k), eo = p.keyOutTemporalEase(k);
-        key.easeIn = easeOut(ei[0]);
-        key.easeOut = easeOut(eo[0]);
+        var tin = p.keyInInterpolationType(k), tout = p.keyOutInterpolationType(k);
+        if (tin === T.HOLD && tout === T.HOLD) key.interpolation = 'hold';
+        else if (tin === T.LINEAR && tout === T.LINEAR) key.interpolation = 'linear';
+        else {
+          key.interpolation = 'bezier';
+          var ei = p.keyInTemporalEase(k), eo = p.keyOutTemporalEase(k);
+          key.easeIn = tin === T.LINEAR ? 'linear' : easeOut(ei[0]);
+          key.easeOut = tout === T.LINEAR ? 'linear' : easeOut(eo[0]);
+        }
       } catch (e) {}
       keys.push(key);
     }

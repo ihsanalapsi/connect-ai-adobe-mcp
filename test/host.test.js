@@ -127,3 +127,29 @@ test('commit hooks run only when the whole batch succeeds; enter/leave wrap ever
   assert.equal(ctx.log.filter((l) => l === 'enter').length, 2);
   assert.equal(ctx.log.filter((l) => l === 'leave').length, 2);
 });
+
+// ---------- keys read back in the shape prop.keys takes ----------
+test('keyframes read back by name, in the shape prop.keys writes', () => {
+  const ctx = fakeAE();
+  const T = { LINEAR: 6612, BEZIER: 6613, HOLD: 6614 };
+  Object.assign(ctx, { KeyframeInterpolationType: T, PropertyType: { PROPERTY: 1 }, TextDocument: class {}, Shape: class {}, MarkerValue: class {} });
+  const ease = (speed, influence) => [{ speed, influence }];
+  // [in, out] interpolation for each key
+  const types = [[T.LINEAR, T.LINEAR], [T.HOLD, T.HOLD], [T.LINEAR, T.BEZIER], [T.BEZIER, T.BEZIER]];
+  const prop = {
+    name: 'Opacity', matchName: 'ADBE Opacity', propertyType: 1, value: 50, numKeys: types.length,
+    keyTime: (k) => k - 1, keyValue: (k) => k * 10,
+    keyInInterpolationType: (k) => types[k - 1][0], keyOutInterpolationType: (k) => types[k - 1][1],
+    keyInTemporalEase: () => ease(0, 33), keyOutTemporalEase: () => ease(5, 75),
+  };
+  const layer = { property: (n) => (n === 'Effects' ? { property: (m) => (m === 'Fade' ? prop : null) } : null) };
+  ctx.items.push({ __proto__: ctx.CompItem.prototype, name: 'Main', numLayers: 1, layer: () => layer });
+  const r = call(ctx, { commands: [{ cmd: 'prop.get', args: { comp: 'Main', layer: 1, path: 'Effects/Fade' } }] });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.deepEqual(r.result.keys, [
+    { time: 0, value: 10, interpolation: 'linear' },
+    { time: 1, value: 20, interpolation: 'hold' },
+    { time: 2, value: 30, interpolation: 'bezier', easeIn: 'linear', easeOut: { speed: 5, influence: 75 } },
+    { time: 3, value: 40, interpolation: 'bezier', easeIn: { speed: 0, influence: 33 }, easeOut: { speed: 5, influence: 75 } },
+  ]);
+});

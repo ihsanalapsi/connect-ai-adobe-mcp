@@ -1,5 +1,9 @@
 # Changelog
 
+## Next
+
+- **After Effects keyframes read back by name:** `ae_prop_get` and `ae_layer_read` give each key's interpolation as `linear`, `bezier` or `hold`, with each side's ease, in the same shape `ae_prop_keys` takes, so a read can be written back as it is.
+
 ## 0.1.0 (first release)
 
 The first public version. It works and was tested with the 2027 versions of each app on macOS and on Windows 11.

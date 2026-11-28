@@ -135,7 +135,7 @@ export const COMMANDS = {
   },
   'prop.get': {
     read: true,
-    title: 'Read one property (optionally at a time), with its keys and expression',
+    title: 'Read one property (optionally at a time), with its keys (in the shape ae_prop_keys takes) and expression',
     args: obj({ comp: COMP, layer: LAYER, path: PATH, time: num('Seconds.') }, ['layer', 'path']),
   },
   'prop.set': {
