@@ -130,6 +130,6 @@ test('review fixes: exports in read-only, expressions, scripts without a way to 
   for (const code of ['system["callSystem"]("x")', '$.evalFile(f)', 'File(p)["remove"]()', 'var f = File("~/.zshrc"); f.open("a")']) {
     assert.throws(() => enforce(ae, { commands: [{ cmd: 'script.run', args: { code } }] }, {}), (e) => e.code === 'script_blocked', code);
   }
-  // No way to ask the user: refused unless the settings allow it.
-  await assert.rejects(approveScript(ps, '1', {}, { server: { canElicit: false } }), (e) => e.code === 'needs_approval');
+  // No way to ask in the chat: the app itself is asked (approveScript names it).
+  assert.equal(await approveScript(ps, '1', {}, { server: { canElicit: false } }), 'Photoshop');
 });

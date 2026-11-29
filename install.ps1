@@ -1,4 +1,6 @@
 # One-command install on Windows: powershell -ExecutionPolicy Bypass -File install.ps1
+# Without this repository, from any PowerShell prompt: npx.cmd connect-ai-adobe-mcp install
+# (npx.cmd, not npx: PowerShell's default policy refuses npx.ps1.)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {

@@ -87,7 +87,12 @@ export class McpServer {
       if (!p) return;
       this.pending.delete(msg.id);
       clearTimeout(p.timer);
-      if (msg.error) p.reject(new Error(msg.error.message || 'client error'));
+      if (msg.error) {
+        // The client answered with an error (e.g. it lists a capability it cannot serve), as opposed to a timeout.
+        const err = new Error(msg.error.message || 'client error');
+        err.rpcError = msg.error;
+        p.reject(err);
+      }
       else p.resolve(msg.result);
       return;
     }

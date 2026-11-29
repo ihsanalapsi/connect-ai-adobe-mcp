@@ -7,11 +7,11 @@
 
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, extname, join, resolve, sep } from 'node:path';
-import { paths } from './config.js';
+import { paths, cliCommand } from './config.js';
 import { BridgeError } from './mcp.js';
 
 // Commands outside the catalogs that still change files on disk.
-const INTERNAL_WRITES = new Set(['script.run', 'sequence.export']);
+const INTERNAL_WRITES = new Set(['script.run', 'script.run_asking', 'sequence.export']);
 
 const inside = (file, dir) => typeof file === 'string' && resolve(file).startsWith(resolve(dir) + sep);
 
@@ -73,7 +73,7 @@ export function enforce(adapter, batch, config = {}) {
   // Claude Desktop's extension settings can force read-only mode.
   if (process.env.CONNECT_AI_READ_ONLY === 'true') config = { ...config, mode: 'read-only' };
   if (isPaused()) {
-    throw new BridgeError('paused', 'The bridge is stopped. The user can run "connect-ai-adobe-mcp resume" to let it work again.');
+    throw new BridgeError('paused', `The bridge is stopped by the user. They can press Resume in the app's Connect AI panel, or run ${cliCommand('resume')}.`);
   }
   const apps = config.apps || {};
   if (apps[adapter.id] === false) {
@@ -81,11 +81,11 @@ export function enforce(adapter, batch, config = {}) {
   }
   const writes = batch.commands.filter((c) => isWrite(adapter, c.cmd, c.args));
   if (config.mode === 'read-only' && writes.length) {
-    throw new BridgeError('read_only', `The bridge is in read-only mode: it can read and look, but not change anything (${writes.map((c) => c.cmd).join(', ')}). The user can switch with "connect-ai-adobe-mcp mode full".`);
+    throw new BridgeError('read_only', `The bridge is in read-only mode: it can read and look, but not change anything (${writes.map((c) => c.cmd).join(', ')}). The user can switch with ${cliCommand('mode full')}.`);
   }
   for (const c of batch.commands) {
     // After Effects keeps expressions in the project and runs them on every open and render.
-    const code = c.cmd === 'script.run' ? c.args && c.args.code : (c.cmd === 'prop.expression' ? c.args && c.args.expression : null);
+    const code = (c.cmd === 'script.run' || c.cmd === 'script.run_asking') ? c.args && c.args.code : (c.cmd === 'prop.expression' ? c.args && c.args.expression : null);
     if (code == null) continue;
     const why = checkScript(String(code), config) || (c.cmd === 'prop.expression' && /\bsystem\b|\bFile\s*\(|\bFolder\s*\(|\$\./.test(String(code)) ? 'reaches outside After Effects from an expression' : null);
     if (why) throw new BridgeError('script_blocked', `This script was blocked because it ${why}. Do it with the bridge's own tools, or ask the user to allow it ("scriptGuard": false in the settings).`);

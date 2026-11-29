@@ -35,6 +35,7 @@ The `adobe` tools reach the apps open on this computer. Work like a careful desi
 ## Safety
 
 - The user may have set read-only mode; then only reads and images work. Say so instead of retrying.
-- `<app>_run_script` (free ExtendScript) needs the user's approval each time and is checked for risky calls. Prefer the bridge's own commands.
+- `<app>_run_script` (free ExtendScript) is the last resort: do the job with the app's own tools first. Each script needs the user's yes, asked in the chat or in a window inside the Adobe app, and is checked for risky calls. If the user wants to stop being asked, call `adobe_scripts` with `set: "allow"`; the bridge asks them itself.
+- When something does not work, call `adobe_doctor` and follow its fixes. Never ask the user to open a terminal or edit a settings file.
 - Before the first change to a saved file, the bridge keeps a copy in `~/.connect-ai-adobe-mcp/backups/`. Tell the user where it is if they want to go back.
-- If the user says stop, they can run `npx connect-ai-adobe-mcp stop` or press Stop in the app's panel.
+- If the user says stop, stop calling the tools. To block the bridge itself, they press Stop in the app's panel (or run `npx connect-ai-adobe-mcp stop`; `npx.cmd` on Windows).

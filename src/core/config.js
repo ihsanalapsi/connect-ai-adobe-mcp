@@ -18,6 +18,14 @@ export function readVersion() {
   return JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 }
 
+/**
+ * The bridge's command line as the user would type it. On Windows, PowerShell's
+ * default policy refuses npx.ps1, so the command names npx.cmd, which always runs.
+ */
+export function cliCommand(sub, platform = process.platform) {
+  return `${platform === 'win32' ? 'npx.cmd' : 'npx'} ${BRIDGE_NAME} ${sub}`;
+}
+
 export function homeDir() {
   return process.env.CONNECT_AI_HOME || join(homedir(), '.connect-ai-adobe-mcp');
 }

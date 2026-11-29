@@ -79,7 +79,13 @@ This adds the bridge and a short guide that teaches Claude how to work in the ap
 npx connect-ai-adobe-mcp install
 ```
 
-Sets up the Adobe side and registers the bridge with Claude Code and with every Claude Desktop profile. Needs Node.js 20 or newer.
+On Windows, in PowerShell, type `npx.cmd` instead of `npx` (PowerShell's default setting blocks `npx` itself, with "running scripts is disabled on this system"):
+
+```powershell
+npx.cmd connect-ai-adobe-mcp install
+```
+
+Sets up the Adobe side and registers the bridge with Claude Code and with every Claude Desktop profile. Needs Node.js 20 or newer. You never need the terminal after this: Claude checks and fixes the setup from the chat.
 
 <details>
 <summary><b>From a copy of this repository</b> (macOS and Windows)</summary>
@@ -117,9 +123,13 @@ Run the server over stdio:
 <details>
 <summary><b>Check the setup</b></summary>
 
+Ask Claude to **check the bridge**. It runs `adobe_doctor`, which checks every app, the extension and the connection, and fixes what it can (with `adobe_setup`, after asking you).
+
+From a terminal, the same checks:
+
 ```sh
-node bin/cli.js doctor           # English; --lang ar or --lang both for Arabic
-node bin/cli.js status           # live connection details
+npx connect-ai-adobe-mcp doctor              # English; --lang ar or --lang both for Arabic
+npx.cmd connect-ai-adobe-mcp doctor          # Windows PowerShell
 ```
 
 </details>
@@ -189,6 +199,8 @@ Every app has the same shape of tools, with its own prefix (`ae_`, `pr_`, `ps_`,
 - `adobe_status`: which apps are installed, running and connected, and the safety mode.
 - `adobe_fonts`: installed fonts and which ones write Arabic.
 - `adobe_setup`: sets up the Adobe side from a chat.
+- `adobe_doctor`: checks the whole setup and says how to fix each problem, so Claude never has to send you to a terminal.
+- `adobe_scripts`: reads or changes how free scripts are approved (ask every time, allow, or off). Turning on "allow" needs your yes, asked by the bridge itself.
 
 Positions are pixels from the top-left corner, times are seconds, colors are `[r, g, b]` from 0 to 1.
 
@@ -216,7 +228,7 @@ Claude works in your real files, so the bridge is built to make mistakes cheap.
 <details>
 <summary><b>More on safety</b></summary>
 
-- **Free scripts need your yes.** You see the whole script and approve each one. If your app cannot ask you, free scripts are off unless you set `"rawScripts": "allow"` (or `"deny"` to turn them off for good). On top of that, a check blocks scripts that run commands on the computer, delete, rename or move files, load outside code, open network connections, touch the bridge settings or files that start programs, or close the app. The check is a speed bump, not a wall: your approval is the real control. The same check covers After Effects expressions, which are saved in the project and run again on every open.
+- **Free scripts need your yes.** Claude uses the app's own tools first; a free script is the last resort. You see the whole script and approve each one: in the chat when your chat app can ask (Claude Code), or in a window inside the Adobe app itself, with **Run** and **Cancel**, when it cannot (Claude Desktop's Code tab, for one). Claude cannot answer that window for you. To stop being asked, tell Claude to allow scripts: `adobe_scripts` asks you once in the same way, then saves `"rawScripts": "allow"`; ask it to switch back, or to turn scripts off for good (`"deny"`), at any time. On top of that, a check blocks scripts that run commands on the computer, delete, rename or move files, load outside code, open network connections, touch the bridge settings or files that start programs, or close the app. The check is a speed bump, not a wall: your approval is the real control. The same check covers After Effects expressions, which are saved in the project and run again on every open.
 - **An activity log.** Every batch, its commands, the result and any backup are written to `~/.connect-ai-adobe-mcp/logs/`. `connect-ai-adobe-mcp log` shows the latest.
 - **Local only, and a login that never sends the secret.** The extension listens on the loopback address. The server and the extension each prove they know the pairing token in `~/.connect-ai-adobe-mcp/config.json` without ever sending it, so a program that squats on the port learns nothing. The settings folder is readable only by you. No telemetry, no accounts, no network calls.
 - **What the installer changes, plainly.** It turns on Adobe's `PlayerDebugMode`, which lets every unsigned CEP extension load, not only this one; it turns on After Effects' *Allow Scripts to Write Files and Access Network*; and it adds the bridge to Claude Code and to each Claude Desktop profile, keeping a dated, private copy of each settings file first.

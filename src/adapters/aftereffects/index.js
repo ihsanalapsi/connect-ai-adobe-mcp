@@ -10,7 +10,7 @@ import { detectInstalls, runningInstall } from './install.js';
 import { paths, ROOT } from '../../core/config.js';
 import { BridgeError, textResult } from '../../core/mcp.js';
 import { readImage } from '../../core/image.js';
-import { loaderScript, approveScript } from '../cep.js';
+import { loaderScript, runFreeScript, scriptToolDescription } from '../cep.js';
 
 export const HOST_SCRIPT = join(ROOT, 'hosts', 'aftereffects', 'bridge.jsx');
 
@@ -41,7 +41,7 @@ function directPath() {
         `__acbFile.encoding = 'UTF-8'; __acbFile.open('w'); __acbFile.write(__acbOut); __acbFile.close();`,
       ].join('\n');
       writeFileSync(jsx, '﻿' + code, 'utf8');
-      const script = `tell application ${JSON.stringify(install.appName)} to DoScript ${JSON.stringify(`$.evalFile(new File(${JSON.stringify(jsx)}))`)}`;
+      const script = `with timeout of 600 seconds\ntell application ${JSON.stringify(install.appName)} to DoScript ${JSON.stringify(`$.evalFile(new File(${JSON.stringify(jsx)}))`)}\nend timeout`;
       try {
         await new Promise((resolve, reject) => {
           const child = execFile('osascript', ['-e', script], { timeout: 10 * 60 * 1000 }, (err, _o, stderr) => {
@@ -109,7 +109,7 @@ export function createAdapter() {
     notConnectedMessage() {
       const running = runningInstall();
       if (!running) return 'After Effects is not running. Open it (2024 or newer) and try again.';
-      return 'After Effects is running but the Connect AI panel does not answer. In After Effects open Window > Extensions > Connect AI. If it is missing, run: npx connect-ai-adobe-mcp doctor';
+      return 'After Effects is running but the Connect AI panel does not answer. In After Effects open Window > Extensions > Connect AI. If it is missing, call adobe_doctor to find out why.';
     },
   };
 
@@ -274,7 +274,7 @@ export function createAdapter() {
 
     tools.push({
       name: 'ae_run_script',
-      description: 'After Effects: run free ExtendScript code (for anything the other tools do not cover). Runs as one undo step. The user sees the whole script and approves each call; if your app cannot ask, scripts are off unless the user allowed them. The value of the last expression comes back.',
+      description: scriptToolDescription(adapter, ' Runs as one undo step.'),
       inputSchema: {
         type: 'object',
         properties: { code: { type: 'string' }, label: { type: 'string', description: 'Name in Edit > Undo.' } },
@@ -282,11 +282,7 @@ export function createAdapter() {
         additionalProperties: false,
       },
       annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
-      handler: async (args, ctx) => {
-        await approveScript(adapter, args.code, config, ctx);
-        const [result] = await run(bridge, args.label || 'script', [{ cmd: 'script.run', args: { code: args.code } }], ctx);
-        return textResult({ result });
-      },
+      handler: async (args, ctx) => textResult({ result: await runFreeScript(adapter, args.code, config, ctx, (commands) => run(bridge, args.label || 'script', commands, ctx)) }),
     });
 
     tools.push({

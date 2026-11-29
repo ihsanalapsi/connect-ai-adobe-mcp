@@ -10,7 +10,7 @@
       "name": "connect-ai-adobe",
       "source": "./",
       "description": "Work inside After Effects, Premiere Pro, Photoshop and Illustrator on this computer.",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ]
 }

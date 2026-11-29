@@ -23,7 +23,7 @@ export function createAdapter() {
     direct: null, // Premiere takes no scripts from outside; the panel is the only way in
     notConnectedMessage() {
       if (!adapter.running()) return 'Premiere Pro is not running. Open it (2024 or newer) and a project, then try again.';
-      return 'Premiere Pro is running but the bridge does not answer. In Premiere open Window > Extensions > Connect AI once (it stays on after that). If it is missing, run the doctor.';
+      return 'Premiere Pro is running but the bridge does not answer. In Premiere open Window > Extensions > Connect AI once (it stays on after that). If it is missing, call adobe_doctor to find out why.';
     },
   };
 

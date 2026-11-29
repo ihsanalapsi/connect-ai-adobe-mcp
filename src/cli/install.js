@@ -2,7 +2,7 @@
 
 import { cpSync, mkdirSync, rmSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ensureConfig, readVersion, ROOT, paths } from '../core/config.js';
+import { ensureConfig, readVersion, ROOT, paths, cliCommand } from '../core/config.js';
 import { loadAdapters } from '../adapters/index.js';
 import { scriptingAllowed } from '../adapters/aftereffects/install.js';
 import {
@@ -140,7 +140,7 @@ export async function install({ lang = 'en', claudeCode = true, desktop = true }
   const open = adapters.filter((a) => a.running()).map((a) => a.displayName);
   if (open.length) say(lang, `آخر خطوة: سكّر وافتح ${open.join(' و')} لحتى يحمّل الجسر.`, `Last step: restart ${open.join(', ')} so it loads the bridge.`);
   say(lang, 'الجسر بيشتغل لحاله لما يفتح البرنامج. وإذا ما اشتغل: Window ← Extensions ← Connect AI مرة وحدة.', 'The bridge starts with the app. If it does not: Window > Extensions > Connect AI once.');
-  say(lang, 'للفحص بأي وقت: npx connect-ai-adobe-mcp doctor', 'To check at any time: npx connect-ai-adobe-mcp doctor');
+  say(lang, `للفحص بأي وقت: ${cliCommand('doctor')}، أو اطلب من Claude يفحص`, `To check at any time: ${cliCommand('doctor')}, or ask Claude to check`);
 }
 
 export function uninstall({ lang = 'en' } = {}) {

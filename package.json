@@ -1,6 +1,6 @@
 {
   "name": "connect-ai-adobe-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Connect AI for Adobe: connect Claude or any MCP agent to Adobe apps: a live two-way bridge into After Effects, Premiere Pro, Photoshop and Illustrator, with one-command install and a doctor.",
   "type": "module",
   "license": "MIT",

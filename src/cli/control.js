@@ -3,7 +3,7 @@
 import { createConnection } from 'node:net';
 import { createRequire } from 'node:module';
 import { writeFileSync, chmodSync } from 'node:fs';
-import { ensureConfig, paths, readAnnouncements } from '../core/config.js';
+import { ensureConfig, paths, readAnnouncements, cliCommand } from '../core/config.js';
 import { setPaused, readActivity } from '../core/guard.js';
 import { loadAdapters } from '../adapters/index.js';
 
@@ -57,7 +57,7 @@ export async function stop() {
   const config = ensureConfig();
   setPaused(true);
   const told = (await tellPanels('stop', config.token)).filter(Boolean);
-  console.log('Stopped. Nothing runs in any Adobe app until you run: connect-ai-adobe-mcp resume');
+  console.log(`Stopped. Nothing runs in any Adobe app until you run: ${cliCommand('resume')}`);
   if (told.length) console.log(`Waiting commands were dropped in: ${told.join(', ')}`);
 }
 
@@ -71,7 +71,7 @@ export async function resume() {
 export function mode(value) {
   const config = ensureConfig();
   if (value !== 'read-only' && value !== 'full') {
-    console.log(`Mode: ${config.mode === 'read-only' ? 'read-only' : 'full'}\nUsage: connect-ai-adobe-mcp mode read-only|full`);
+    console.log(`Mode: ${config.mode === 'read-only' ? 'read-only' : 'full'}\nUsage: ${cliCommand('mode read-only|full')}`);
     return;
   }
   config.mode = value;
@@ -87,7 +87,7 @@ export function app(id, value) {
   if (!ids.includes(id) || (value !== 'on' && value !== 'off')) {
     const apps = config.apps || {};
     console.log(ids.map((i) => `${i}: ${apps[i] === false ? 'off' : 'on'}`).join('\n'));
-    console.log(`Usage: connect-ai-adobe-mcp app <${ids.join('|')}> on|off`);
+    console.log(`Usage: ${cliCommand(`app <${ids.join('|')}> on|off`)}`);
     return;
   }
   config.apps = { ...(config.apps || {}), [id]: value === 'on' };

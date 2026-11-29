@@ -37,7 +37,7 @@
   if (appId === 'PHSP') appId = 'PHXS'; // Photoshop answers to both codes; the server knows it as PHXS
   var home = process.env.CONNECT_AI_HOME || path.join(os.homedir(), '.connect-ai-adobe-mcp');
   var announce = path.join(home, 'run', appId + '.json');
-  var version = '0.1.0';
+  var version = '0.2.0';
   try { version = JSON.parse(fs.readFileSync(path.join(root, 'bridge.json'), 'utf8')).version; } catch (e) { /* dev copy */ }
 
   if (!HOSTS[appId]) {

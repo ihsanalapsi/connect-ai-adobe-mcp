@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync, statSync, mkdirSync, writeFileSy
 import { join, basename } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { paths, ROOT, loadConfig } from '../core/config.js';
+import { checkScript } from '../core/guard.js';
 import { BridgeError, textResult } from '../core/mcp.js';
 import { readImage } from '../core/image.js';
 
@@ -100,7 +101,8 @@ export function doJavascriptPath(adapter, { comName } = {}) {
         args = ['-NoProfile', '-NonInteractive', '-Command', `$OutputEncoding=[Console]::OutputEncoding=[Text.Encoding]::UTF8; $a = New-Object -ComObject ${comName}; $a.DoJavaScriptFile('${file.replace(/'/g, "''")}')`];
       } else {
         cmd = 'osascript';
-        args = ['-e', `tell application ${JSON.stringify(install.appPath)} to do javascript file (POSIX file ${JSON.stringify(file)})`];
+        // Apple events give up after 2 minutes by default; a window asking the user may stay open longer.
+        args = ['-e', `with timeout of 600 seconds\ntell application ${JSON.stringify(install.appPath)} to do javascript file (POSIX file ${JSON.stringify(file)})\nend timeout`];
       }
       try {
         const out = await new Promise((resolve, reject) => {
@@ -196,40 +198,79 @@ export function catalogTools(adapter, bridge, config, { skip = [], batchHint = '
   });
   tools.push({
     name: `${p}_run_script`,
-    description: `${adapter.displayName}: run free ExtendScript for anything the other tools do not cover. The user sees the whole script and approves each call; if your app cannot ask, scripts are off unless the user allowed them. The value of the last expression comes back.`,
+    description: scriptToolDescription(adapter),
     inputSchema: { type: 'object', properties: { code: { type: 'string' }, label: { type: 'string' } }, required: ['code'], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
-    handler: async (args, ctx) => {
-      await approveScript(adapter, args.code, config, ctx);
-      const [result] = await run(args.label || 'script', [{ cmd: 'script.run', args: { code: args.code } }], ctx);
-      return textResult({ result });
-    },
+    handler: async (args, ctx) => textResult({ result: await runFreeScript(adapter, args.code, config, ctx, (commands) => run(args.label || 'script', commands, ctx)) }),
   });
   return tools;
 }
 
 const SCRIPT_PREVIEW_MAX = 20000;
 
+/** The tools of this app that change things, which free scripts should come after. */
+export function ownTools(adapter) {
+  return Object.keys(adapter.commands).filter((c) => !adapter.commands[c].read).slice(0, 8).map((c) => `${adapter.prefix}_${c.replace(/\./g, '_')}`);
+}
+
+export function scriptToolDescription(adapter, extra = '') {
+  return `${adapter.displayName}: run free ExtendScript, only for what the ${adapter.prefix}_* tools cannot do (try ${ownTools(adapter).slice(0, 4).join(', ')} and ${adapter.prefix}_batch first: they need no approval).${extra} The user sees the whole script and approves each call, in this chat or in a window inside ${adapter.displayName}. The value of the last expression comes back.`;
+}
+
+function needsApproval(adapter, why) {
+  return new BridgeError('needs_approval', `Free scripts need the user's yes, and ${why}. Do the job with ${adapter.displayName}'s own tools instead: ${ownTools(adapter).join(', ')}, grouped in ${adapter.prefix}_batch; they need no approval. If none of them can do it, tell the user in plain words what is missing. Do not ask the user to edit settings files or run commands for this.`);
+}
+
 /**
- * Free scripts run only with the user's yes. If the client cannot ask the user,
- * they are refused unless the settings say "rawScripts": "allow".
+ * Free scripts run only with the user's yes, asked in this order:
+ *  1. "rawScripts": "allow" in the settings: no question ("deny": never);
+ *  2. the chat app asks the user (MCP elicitation), when it can;
+ *  3. otherwise the Adobe app itself shows the whole script in a window with Run and Cancel.
+ * Returns the app name to ask in (case 3), or null when no question is left.
  */
-export async function approveScript(adapter, code, config, ctx) {
-  const policy = ((loadConfig() || config || {}).rawScripts) || 'ask';
-  if (policy === 'deny') throw new BridgeError('denied', 'Free scripts are turned off in ~/.connect-ai-adobe-mcp/config.json ("rawScripts": "deny").');
-  if (policy === 'allow') return;
-  if (!ctx.server || !ctx.server.canElicit) {
-    throw new BridgeError('needs_approval', 'This app cannot ask the user to approve scripts, so free scripts are off. Use the bridge\'s own tools, or the user can allow scripts with "rawScripts": "allow" in ~/.connect-ai-adobe-mcp/config.json.');
-  }
+export async function approveScript(adapter, code, config, ctx = {}) {
+  const settings = loadConfig() || config || {};
+  const policy = settings.rawScripts || 'ask';
+  if (policy === 'deny') throw new BridgeError('denied', `Free scripts are turned off on this computer. Use ${adapter.displayName}'s own tools: ${ownTools(adapter).join(', ')}.`);
+  // The safety check runs before anyone is asked, so the user never approves a script that is then blocked.
+  const why = checkScript(String(code), settings);
+  if (why) throw new BridgeError('script_blocked', `This script was blocked because it ${why}. Do it with the bridge's own tools.`);
+  if (policy === 'allow') return null;
   if (code.length > SCRIPT_PREVIEW_MAX) {
     throw new BridgeError('script_too_long', `Scripts longer than ${SCRIPT_PREVIEW_MAX} characters cannot be shown in full for approval; split it.`);
   }
-  const answer = await ctx.server.request('elicitation/create', {
-    message: `Claude wants to run this script in ${adapter.displayName}:\n\n${code}`,
-    requestedSchema: { type: 'object', properties: { approve: { type: 'boolean', title: 'Run it' } }, required: ['approve'] },
-  });
-  if (!answer || answer.action !== 'accept' || !answer.content || answer.content.approve !== true) {
-    throw new BridgeError('declined', 'The user did not approve this script.');
+  if (ctx.server && ctx.server.canElicit) {
+    let answer;
+    try {
+      answer = await ctx.server.request('elicitation/create', {
+        message: `Claude wants to run this script in ${adapter.displayName}:\n\n${code}`,
+        requestedSchema: { type: 'object', properties: { approve: { type: 'boolean', title: 'Run it' } }, required: ['approve'] },
+      });
+    } catch (err) {
+      // A client that lists elicitation but answers it with an error: ask in the app instead.
+      if (!err.rpcError) throw new BridgeError('declined', `The user did not answer the approval for this script (${err.message}).`);
+      return adapter.displayName;
+    }
+    if (!answer || answer.action !== 'accept' || !answer.content || answer.content.approve !== true) {
+      throw new BridgeError('declined', 'The user did not approve this script.');
+    }
+    return null;
+  }
+  return adapter.displayName;
+}
+
+/** Approve, then run a free script; `send(commands)` runs a batch in the app. */
+export async function runFreeScript(adapter, code, config, ctx, send) {
+  const ask = await approveScript(adapter, code, config, ctx);
+  try {
+    const [result] = await send([ask ? { cmd: 'script.run_asking', args: { code, app: ask } } : { cmd: 'script.run', args: { code } }]);
+    return result;
+  } catch (err) {
+    if (err.code === 'cannot_ask') throw needsApproval(adapter, `neither this chat app nor ${adapter.displayName} could ask (${err.message})`);
+    if (ask && err.code === 'unknown_command') {
+      throw new BridgeError('update_needed', `The Connect AI extension inside ${adapter.displayName} is older than the bridge and cannot ask the user about scripts. Meanwhile use ${adapter.displayName}'s own tools (${ownTools(adapter).join(', ')}). To update it, call adobe_setup after the user agrees, then ask them to restart ${adapter.displayName}.`);
+    }
+    throw err;
   }
 }
 

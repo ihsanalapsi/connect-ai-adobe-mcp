@@ -14,7 +14,7 @@
  *   enter() / leave()  around every batch, reading or not (e.g. switch units to pixels and back)
  */
 var ACB = (function () {
-  var A = { version: '0.1.0', appId: null, commands: {}, history: {} };
+  var A = { version: '0.2.0', appId: null, commands: {}, history: {} };
 
   // ---------- JSON (not every Adobe app has a JSON object) ----------
   var J = {};
@@ -104,10 +104,62 @@ var ACB = (function () {
     return o;
   };
 
+  // ---------- asking the user inside the app ----------
+  // When the chat app cannot ask the user (no MCP elicitation), the bridge asks
+  // here instead: a window in the Adobe app that only the person at the computer
+  // can answer. ScriptUI where the app has it (After Effects, Photoshop,
+  // Illustrator), the plain confirm() box otherwise (Premiere Pro).
+  var CONFIRM_MAX = 1500; // a confirm() box cannot scroll, so longer text is never shown cut
+  A.askUser = function (title, message, body, yes) {
+    var text = String(message) + (body ? '\n\n' + body : '');
+    if (typeof Window !== 'undefined') {
+      var w = null;
+      try { w = new Window('dialog', title); } catch (e) { w = null; }
+      if (w) {
+        w.orientation = 'column';
+        w.alignChildren = ['fill', 'top'];
+        w.add('statictext', undefined, String(message), { multiline: true });
+        if (body) {
+          var box = w.add('edittext', undefined, String(body), { multiline: true, readonly: true, scrolling: true });
+          box.preferredSize = [640, 360];
+        }
+        var row = w.add('group');
+        row.alignment = ['right', 'bottom'];
+        var no = row.add('button', undefined, 'Cancel', { name: 'cancel' });
+        row.add('button', undefined, yes || 'OK', { name: 'ok' });
+        w.defaultElement = no; // Enter never says yes by accident
+        w.cancelElement = no;
+        return w.show() === 1;
+      }
+    }
+    if (typeof confirm === 'function') {
+      if (text.length > CONFIRM_MAX) A.fail('cannot_ask', 'This text is too long for the app\'s question box.');
+      return confirm(title + '\n\n' + text, true, title) === true;
+    }
+    A.fail('cannot_ask', 'This app cannot show a question window.');
+  };
+
   A.register = function (appId, commands, history) {
     A.appId = appId;
     A.commands = commands;
     A.history = history || {};
+    // Ask the person at the computer a yes/no question (used before turning on free scripts).
+    commands['user.confirm'] = { read: true, run: function (a) {
+      return { yes: A.askUser(String(a.title || 'Connect AI'), A.need(a.message, 'message'), a.body, a.yes) };
+    } };
+    // A free script that runs only after the user's yes in this app. A separate
+    // command (not an option of script.run), so an older host that does not know
+    // it refuses it instead of running the script without asking.
+    if (commands['script.run']) {
+      commands['script.run_asking'] = { run: function (a) {
+        var code = A.need(a.code, 'code');
+        var name = String(a.app || appId);
+        if (!A.askUser('Connect AI: run this script?', 'Claude wants to run this script in ' + name + '. Read it, then press Run to allow it once, or Cancel.', code, 'Run')) {
+          A.fail('declined', 'The user did not approve this script in ' + name + '.');
+        }
+        return commands['script.run'].run({ code: code });
+      } };
+    }
   };
 
   /** Plain values pass through; anything else becomes a string. */

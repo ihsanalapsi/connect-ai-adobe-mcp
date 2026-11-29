@@ -4,7 +4,7 @@
 
 import { PanelConnection } from './wire.js';
 import { BridgeError } from './mcp.js';
-import { DEFAULT_PORT, loadConfig, readAnnouncements, BRIDGE_NAME, readVersion } from './config.js';
+import { DEFAULT_PORT, loadConfig, readAnnouncements, BRIDGE_NAME, readVersion, cliCommand } from './config.js';
 import { enforce, logActivity, describeCommands, backupFile, isPaused } from './guard.js';
 
 export class Bridge {
@@ -35,7 +35,7 @@ export class Bridge {
     const existing = this.conns.get(adapter.hostId);
     if (existing && existing.connected) return existing;
     if (!this.config || !this.config.token) {
-      throw new BridgeError('not_installed', 'The bridge is not set up on this computer yet. Ask the user, then call adobe_setup (or the user can run: npx connect-ai-adobe-mcp install).');
+      throw new BridgeError('not_installed', 'The bridge is not set up on this computer yet. Ask the user, then call adobe_setup yourself.');
     }
     let lastErr = null;
     for (const port of this.candidatePorts(adapter.hostId)) {
@@ -126,7 +126,7 @@ export class Bridge {
       try {
         const conn = await this.panel(a);
         if (conn) s.connection = { via: 'panel', port: conn.port, appVersion: conn.welcome.appVersion, panelVersion: conn.welcome.bridge, paused: Boolean(conn.welcome.paused) };
-        else if (a.direct && a.direct.available() && a.directIsNormal) s.connection = { via: 'direct', note: `${a.displayName} has no panel in this version; everything works through the direct path. To stop, the user runs "connect-ai-adobe-mcp stop".` };
+        else if (a.direct && a.direct.available() && a.directIsNormal) s.connection = { via: 'direct', note: `${a.displayName} has no panel in this version; everything works through the direct path. To stop it, the user runs ${cliCommand('stop')}.` };
         else if (a.direct && a.direct.available()) s.connection = { via: 'direct', note: 'The panel is not open; everything works, a bit slower and without the panel\'s Stop button. Restarting the app brings the panel back.' };
         else s.connection = null;
       } catch (err) {

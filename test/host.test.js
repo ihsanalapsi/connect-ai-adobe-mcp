@@ -153,3 +153,71 @@ test('keyframes read back by name, in the shape prop.keys writes', () => {
     { time: 3, value: 40, interpolation: 'bezier', easeIn: { speed: 0, influence: 33 }, easeOut: { speed: 5, influence: 75 } },
   ]);
 });
+
+// ---------- asking the user inside the app before a free script ----------
+/** A fake ScriptUI: records what the window showed and presses `press` (1 = Run/OK, 2 = Cancel). */
+function fakeScriptUI(ctx, press) {
+  const shown = [];
+  ctx.Window = class {
+    constructor(type, title) { this.title = title; this.items = []; shown.push(this); }
+    add(kind, _b, text, opts) { const el = { kind, text, opts, add: (...a) => this.add(...a) }; this.items.push(el); return el; }
+    show() { return press; }
+  };
+  return shown;
+}
+
+test('script.run_asking shows the whole script in the app and runs it only after Run', () => {
+  const ctx = fakeAE();
+  const shown = fakeScriptUI(ctx, 1);
+  const r = call(ctx, { label: 'script', commands: [{ cmd: 'script.run_asking', args: { code: '20 + 22', app: 'After Effects' } }] });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.equal(r.result, 42);
+  assert.equal(shown.length, 1);
+  const box = shown[0].items.find((i) => i.kind === 'edittext');
+  assert.equal(box.text, '20 + 22', 'the user sees the whole script');
+  assert.equal(box.opts.readonly, true);
+  assert.ok(shown[0].items.some((i) => i.kind === 'statictext' && /After Effects/.test(i.text)));
+});
+
+test('Cancel in the app refuses the script and changes nothing', () => {
+  const ctx = fakeAE();
+  fakeScriptUI(ctx, 2);
+  ctx.ran = false;
+  const r = call(ctx, { commands: [{ cmd: 'script.run_asking', args: { code: 'ran = true', app: 'After Effects' } }] });
+  assert.equal(r.ok, false);
+  assert.equal(r.error.code, 'declined');
+  assert.equal(ctx.ran, false);
+  assert.ok(!ctx.calls.includes('cmd:16'), 'nothing to undo');
+});
+
+test('apps without ScriptUI ask with confirm(), and refuse text too long to show whole', () => {
+  const ctx = fakeApp();
+  vm.runInContext("ACB.commands['script.run'] = { run: function (a) { return eval(a.code); } }; ACB.register('fake', ACB.commands, {});", ctx);
+  const asked = [];
+  ctx.confirm = (text, noAsDefault) => { asked.push({ text, noAsDefault }); return true; };
+  const ok = call(ctx, { commands: [{ cmd: 'script.run_asking', args: { code: '6 * 7', app: 'Premiere Pro' } }] });
+  assert.equal(ok.result, 42);
+  assert.ok(asked[0].text.includes('6 * 7') && asked[0].text.includes('Premiere Pro'));
+  assert.equal(asked[0].noAsDefault, true, 'No is the default button');
+  const long = call(ctx, { commands: [{ cmd: 'script.run_asking', args: { code: `/* ${'x'.repeat(2000)} */ 1` } }] });
+  assert.equal(long.error.code, 'cannot_ask');
+  delete ctx.confirm;
+  const none = call(ctx, { commands: [{ cmd: 'script.run_asking', args: { code: '1' } }] });
+  assert.equal(none.error.code, 'cannot_ask');
+});
+
+test('user.confirm asks a yes/no question in the app', () => {
+  const ctx = fakeAE();
+  fakeScriptUI(ctx, 1);
+  assert.deepEqual(call(ctx, { commands: [{ cmd: 'user.confirm', args: { message: 'Allow?' } }] }).result, { yes: true });
+  fakeScriptUI(ctx, 2);
+  assert.deepEqual(call(ctx, { commands: [{ cmd: 'user.confirm', args: { message: 'Allow?' } }] }).result, { yes: false });
+});
+
+test('every app host gets the asking commands', () => {
+  for (const app of ['aftereffects', 'premiere', 'photoshop', 'illustrator']) {
+    const src = readFileSync(join(ROOT, 'hosts', app, 'bridge.jsx'), 'utf8');
+    assert.match(src, /C\['script\.run'\]/, app);
+    assert.match(src, /A\.register\(/, app);
+  }
+});

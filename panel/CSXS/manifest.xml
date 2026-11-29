@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="dev.ihsanalapsi.connectai" ExtensionBundleVersion="0.1.0" ExtensionBundleName="Connect AI"
+<ExtensionManifest Version="7.0" ExtensionBundleId="dev.ihsanalapsi.connectai" ExtensionBundleVersion="0.2.0" ExtensionBundleName="Connect AI"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <ExtensionList>
-    <Extension Id="dev.ihsanalapsi.connectai.panel" Version="0.1.0" />
-    <Extension Id="dev.ihsanalapsi.connectai.server" Version="0.1.0" />
+    <Extension Id="dev.ihsanalapsi.connectai.panel" Version="0.2.0" />
+    <Extension Id="dev.ihsanalapsi.connectai.server" Version="0.2.0" />
   </ExtensionList>
   <ExecutionEnvironment>
     <HostList>
