@@ -10,6 +10,7 @@
 ![Adobe 2024+](https://img.shields.io/badge/Adobe-2024%2B-470C17?style=flat-square)
 ![Node 20+](https://img.shields.io/badge/node-20%2B-555555?style=flat-square)
 ![MCP](https://img.shields.io/badge/MCP-server-E90507?style=flat-square)
+[![M8ven Score](https://m8ven.ai/badge/mcp/ihsanalapsi-connect-ai-adobe-mcp-hwhfgq?v=72d22442a21c7a494e06e1b31a8341bb)](https://m8ven.ai/mcp/ihsanalapsi-connect-ai-adobe-mcp-hwhfgq?s=readme)
 
 **English** · [العربية](README.ar.md)
 
